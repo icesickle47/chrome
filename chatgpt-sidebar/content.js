@@ -1,11 +1,16 @@
 const SIDEBAR_ID = "cgpt-sidebar-root";
 const STORAGE_KEY = "cgptSidebarState_v1";
+const WIDTH_KEY = "cgptSidebarWidth_v1";
+
+const MIN_W = 280;
+const MAX_W = 560;
 
 function el(tag, attrs = {}, children = []) {
   const node = document.createElement(tag);
   Object.entries(attrs).forEach(([k, v]) => {
     if (k === "class") node.className = v;
     else if (k === "text") node.textContent = v;
+    else if (k === "html") node.innerHTML = v;
     else node.setAttribute(k, v);
   });
   children.forEach(c => node.appendChild(c));
@@ -13,22 +18,23 @@ function el(tag, attrs = {}, children = []) {
 }
 
 function clampLines(text, maxLines = 5) {
-  const lines = text.split("\n");
+  const lines = String(text || "").split("\n");
   return lines.slice(0, maxLines).join("\n");
 }
 
-async function loadState() {
-  return new Promise((resolve) => {
-    chrome.storage.local.get([STORAGE_KEY], (res) => {
-      resolve(res[STORAGE_KEY] || { messages: [], scope: "" });
-    });
-  });
+async function loadLocal(keys) {
+  return new Promise((resolve) => chrome.storage.local.get(keys, resolve));
+}
+async function saveLocal(obj) {
+  return new Promise((resolve) => chrome.storage.local.set(obj, resolve));
 }
 
+async function loadState() {
+  const res = await loadLocal([STORAGE_KEY]);
+  return res[STORAGE_KEY] || { messages: [], scope: "" };
+}
 async function saveState(state) {
-  return new Promise((resolve) => {
-    chrome.storage.local.set({ [STORAGE_KEY]: state }, resolve);
-  });
+  await saveLocal({ [STORAGE_KEY]: state });
 }
 
 async function getSettings() {
@@ -42,13 +48,39 @@ async function getSettings() {
   });
 }
 
+async function getWidth() {
+  const res = await loadLocal([WIDTH_KEY]);
+  const w = Number(res[WIDTH_KEY] || 360);
+  return Math.min(MAX_W, Math.max(MIN_W, w));
+}
+
+function applyDock(width) {
+  // Make room so the page doesn't hide beneath the sidebar
+  document.documentElement.style.setProperty("--cgpt-sidebar-width", `${width}px`);
+  document.documentElement.style.paddingRight = `${width}px`;
+
+  // In case some layouts use body width constraints
+  document.body.style.boxSizing = "border-box";
+}
+
+function removeDock() {
+  document.documentElement.style.paddingRight = "";
+  document.documentElement.style.removeProperty("--cgpt-sidebar-width");
+}
+
 function ensureSidebar() {
   if (document.getElementById(SIDEBAR_ID)) return;
 
   const root = el("div", { id: SIDEBAR_ID });
 
+  const resizeHandle = el("div", { id: "cgpt-resize-handle", title: "Drag to resize" });
+
   const header = el("div", { id: "cgpt-sidebar-header" }, [
-    el("div", { class: "title", text: "Meta Sidebar" }),
+    el("div", { class: "title" }, [
+      // icon optional; will resolve if you add icon files in extension
+      el("img", { id: "cgpt-sidebar-icon", src: chrome.runtime.getURL("icon.png"), alt: "icon" }),
+      el("span", { text: "Meta Sidebar" })
+    ]),
     el("div", { class: "btns" }, [
       el("button", { class: "cgpt-btn", id: "cgpt-clear", text: "Clear" }),
       el("button", { class: "cgpt-btn", id: "cgpt-hide", text: "Hide" })
@@ -70,14 +102,16 @@ function ensureSidebar() {
   const status = el("div", { id: "cgpt-sidebar-status", text: "" });
 
   const inputRow = el("div", { id: "cgpt-sidebar-inputRow" }, [input, send]);
-
   const footer = el("div", { id: "cgpt-sidebar-footer" }, [scope, inputRow, status]);
 
-  root.append(header, messages, footer);
+  root.append(resizeHandle, header, messages, footer);
   document.documentElement.appendChild(root);
 
   // Events
-  document.getElementById("cgpt-hide").addEventListener("click", () => root.remove());
+  document.getElementById("cgpt-hide").addEventListener("click", () => {
+    root.remove();
+    removeDock();
+  });
 
   document.getElementById("cgpt-clear").addEventListener("click", async () => {
     const state = { messages: [], scope: "" };
@@ -91,6 +125,37 @@ function ensureSidebar() {
       e.preventDefault();
       onSend();
     }
+  });
+
+  // Resizing
+  initResizer(resizeHandle, root);
+}
+
+function initResizer(handle, root) {
+  let dragging = false;
+
+  const onMove = async (e) => {
+    if (!dragging) return;
+    // distance from right edge
+    const w = Math.min(MAX_W, Math.max(MIN_W, window.innerWidth - e.clientX));
+    applyDock(w);
+    root.style.width = `${w}px`;
+    await saveLocal({ [WIDTH_KEY]: w });
+  };
+
+  const onUp = () => {
+    dragging = false;
+    document.body.style.userSelect = "";
+    window.removeEventListener("mousemove", onMove);
+    window.removeEventListener("mouseup", onUp);
+  };
+
+  handle.addEventListener("mousedown", (e) => {
+    e.preventDefault();
+    dragging = true;
+    document.body.style.userSelect = "none";
+    window.addEventListener("mousemove", onMove);
+    window.addEventListener("mouseup", onUp);
   });
 }
 
@@ -136,20 +201,16 @@ function buildSystemPrompt(scopeText) {
 RULES:
 - Keep replies short and sharp: 3–5 lines max (roughly 60–120 words).
 - Stay strictly within the user's current scope unless they ask a new question.
-- If the user asks for more depth, respond with a tighter explanation but still within 3–5 lines.
-- If you need to ask a clarifying question, ask only ONE.
+- Ask at most ONE clarifying question if needed.
 
 CURRENT SCOPE:
-${scopeText || "(none yet)"}`
+${scopeText || "(none yet)"}`;
 }
 
 function buildScope(userText) {
-  // A simple heuristic: compress into a one-paragraph scope.
-  // In v2 we’d call the model to rewrite scope; MVP keeps it local.
   const t = userText.replace(/\s+/g, " ").trim();
   if (!t) return "";
-  const capped = t.length > 240 ? t.slice(0, 240) + "…" : t;
-  return capped;
+  return t.length > 240 ? t.slice(0, 240) + "…" : t;
 }
 
 async function onSend() {
@@ -165,7 +226,7 @@ async function onSend() {
 
   const state = await loadState();
 
-  // New question resets scope tightly around it (your requirement)
+  // New question resets scope tightly
   state.scope = buildScope(userText);
 
   state.messages.push({ role: "user", content: clampLines(userText, 12) });
@@ -175,7 +236,6 @@ async function onSend() {
   input.value = "";
   await setStatus("Thinking…");
 
-  // Send limited context: last few turns only (keeps it snappy and cheap)
   const recent = state.messages.slice(-8).map(m => ({
     role: m.role === "assistant" ? "assistant" : "user",
     content: m.content
@@ -192,7 +252,7 @@ async function onSend() {
       apiKey: settings.apiKey,
       model: settings.model,
       messages,
-      maxOutputTokens: 160
+      maxOutputTokens: 180
     }
   }, async (resp) => {
     if (!resp?.ok) {
@@ -217,8 +277,12 @@ chrome.runtime.onMessage.addListener((msg) => {
 
 // Boot
 (async function init() {
-  // Only run on chatgpt.com pages
+  const w = await getWidth();
+  applyDock(w);
   ensureSidebar();
+  const root = document.getElementById(SIDEBAR_ID);
+  if (root) root.style.width = `${w}px`;
+
   const state = await loadState();
   render(state);
 })();
