@@ -1,0 +1,68 @@
+#cmc-fab {
+  position: fixed;
+  z-index: 2147483647;
+  display: none;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(20, 20, 20, 0.95);
+  color: #fff;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+  font-size: 13px;
+  max-width: min(520px, calc(100vw - 24px));
+}
+
+#cmc-fab input {
+  width: min(360px, 55vw);
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  outline: none;
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+
+#cmc-fab input::placeholder {
+  color: rgba(255, 255, 255, 0.65);
+}
+
+#cmc-fab button {
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: none;
+  cursor: pointer;
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+}
+
+#cmc-fab button:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+#cmc-fab .cmc-close {
+  background: transparent;
+  padding: 6px 8px;
+  opacity: 0.85;
+}
+
+#cmc-fab .cmc-close:hover {
+  opacity: 1;
+}
+
+#cmc-toast {
+  position: fixed;
+  z-index: 2147483647;
+  right: 12px;
+  bottom: 12px;
+  background: rgba(20, 20, 20, 0.95);
+  color: #fff;
+  padding: 10px 12px;
+  border-radius: 12px;
+  font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+  font-size: 13px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  display: none;
+  max-width: min(520px, calc(100vw - 24px));
+}

@@ -1,0 +1,125 @@
+#cgpt-sidebar-root {
+  position: fixed;
+  top: 0;
+  right: 0;
+  height: 100vh;
+  width: 360px;
+  z-index: 999999;
+  background: #0f0f12;
+  color: #eaeaea;
+  border-left: 1px solid rgba(255,255,255,0.12);
+  font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+  display: flex;
+  flex-direction: column;
+}
+
+#cgpt-sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 10px;
+  border-bottom: 1px solid rgba(255,255,255,0.12);
+}
+
+#cgpt-sidebar-header .title {
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.2px;
+}
+
+#cgpt-sidebar-header .btns {
+  display: flex;
+  gap: 6px;
+}
+
+.cgpt-btn {
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.14);
+  color: #eaeaea;
+  padding: 6px 8px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 12px;
+}
+.cgpt-btn:hover { background: rgba(255,255,255,0.12); }
+
+#cgpt-sidebar-messages {
+  padding: 10px;
+  overflow: auto;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cgpt-bubble {
+  border: 1px solid rgba(255,255,255,0.12);
+  background: rgba(255,255,255,0.06);
+  border-radius: 14px;
+  padding: 10px;
+  font-size: 12.5px;
+  line-height: 1.35;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.cgpt-bubble.user {
+  align-self: flex-end;
+  background: rgba(0, 153, 255, 0.14);
+  border-color: rgba(0,153,255,0.22);
+}
+
+.cgpt-bubble.assistant {
+  align-self: flex-start;
+}
+
+#cgpt-sidebar-footer {
+  border-top: 1px solid rgba(255,255,255,0.12);
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+#cgpt-sidebar-scope {
+  font-size: 11px;
+  opacity: 0.85;
+  padding: 6px 8px;
+  border-radius: 10px;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.10);
+  max-height: 68px; /* about 3–5 lines */
+  overflow: auto;
+}
+
+#cgpt-sidebar-inputRow {
+  display: flex;
+  gap: 8px;
+}
+
+#cgpt-sidebar-input {
+  flex: 1;
+  min-height: 48px;
+  max-height: 86px; /* 3–5 lines-ish */
+  resize: none;
+  padding: 10px;
+  border-radius: 14px;
+  border: 1px solid rgba(255,255,255,0.16);
+  background: rgba(255,255,255,0.05);
+  color: #eaeaea;
+  outline: none;
+  font-size: 12.5px;
+  line-height: 1.3;
+}
+#cgpt-sidebar-input:focus {
+  border-color: rgba(0,153,255,0.45);
+}
+
+#cgpt-sidebar-send {
+  width: 76px;
+}
+
+#cgpt-sidebar-status {
+  font-size: 11px;
+  opacity: 0.8;
+}

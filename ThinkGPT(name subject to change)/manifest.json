@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "ChatGPT Micro Clarifier",
+  "version": "1.0.0",
+  "description": "Select text in ChatGPT, ask a micro-question, and inject a short scoped prompt.",
+  "permissions": ["storage"],
+  "host_permissions": ["https://chat.openai.com/*"],
+  "content_scripts": [
+    {
+      "matches": ["https://chat.openai.com/*"],
+      "js": ["content.js"],
+      "css": ["styles.css"],
+      "run_at": "document_idle"
+    }
+  ]
+}

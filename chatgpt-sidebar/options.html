@@ -1,0 +1,33 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>ChatGPT Sidebar Meta Chat - Options</title>
+  <style>
+    body { font-family: system-ui, sans-serif; padding: 18px; max-width: 720px; }
+    label { display:block; margin-top: 12px; font-weight: 600; }
+    input, select { width: 100%; padding: 10px; margin-top: 6px; }
+    button { margin-top: 14px; padding: 10px 12px; }
+    .hint { opacity: 0.75; font-size: 13px; margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <h2>ChatGPT Sidebar Meta Chat — Options</h2>
+
+  <label>OpenAI API Key</label>
+  <input id="apiKey" type="password" placeholder="sk-..." />
+  <div class="hint">Stored in Chrome sync storage. Don’t share it.</div>
+
+  <label>Model</label>
+  <select id="model">
+    <option value="gpt-4o-mini">gpt-4o-mini (cheap + fast)</option>
+    <option value="gpt-4.1-mini">gpt-4.1-mini</option>
+    <option value="gpt-4o">gpt-4o</option>
+  </select>
+
+  <button id="save">Save</button>
+  <div id="status" class="hint"></div>
+
+  <script src="options.js"></script>
+</body>
+</html>
